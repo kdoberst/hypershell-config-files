@@ -1,7 +1,13 @@
 export type StepBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "bullets"; items: readonly string[] }
-  | { kind: "code"; title: string; code: string };
+  | { kind: "code"; title: string; code: string; description?: string }
+  | {
+      kind: "callout";
+      title: string;
+      text: string;
+      details?: readonly StepBlock[];
+    };
 
 export interface TutorialStep {
   readonly number: number;
@@ -17,7 +23,7 @@ export interface TutorialStep {
 export const tutorialTitle =
   "A Beginner’s Guide to HyperShell: Running Prompts from the CLI";
 
-export const tutorialIntro = `You likely have a prompt that might take a while to finish, needs to run overnight, or you simply do not want to tie up your laptop. That is exactly what HyperShell is for. In this walkthrough, you will securely run an OpenShell sandbox in the cloud and use it to summarize open GitHub pull requests, GitHub issues, and Jira items.`;
+export const tutorialIntro = `HyperShell gives long-running prompts a secure, disposable place to run in the cloud—away from your laptop, local credentials, and open terminal windows. In this command-line walkthrough, you will build that safe place and use it to summarize open GitHub pull requests, GitHub issues, and Jira items.`;
 
 export const tutorialSteps: readonly TutorialStep[] = [
   {
@@ -280,6 +286,11 @@ export const tutorialSteps: readonly TutorialStep[] = [
         title: "Result location inside the sandbox",
         code: "/sandbox/output/work-summary.md",
       },
+      {
+        kind: "callout",
+        title: "Not running on your machine",
+        text: "Now that the prompt is running, you can close your terminal. It continues running in the hosted HyperShell sandbox.",
+      },
     ],
     expectedResult:
       "The command finishes successfully and work-summary.md exists at the result path inside the sandbox.",
@@ -293,8 +304,31 @@ export const tutorialSteps: readonly TutorialStep[] = [
     why: "Sandboxes are disposable, so copy the result out before cleanup.",
     blocks: [
       {
+        kind: "callout",
+        title: "Coming back in a new terminal session?",
+        text: "Only complete this section if you closed your terminal after step 10. Shell variables do not survive a new terminal session, and you may need to log in to the gateway again.",
+        details: [
+          {
+            kind: "code",
+            title: "Restore your shell variables",
+            code: 'GATEWAY_NAME=simple-cli\nWORKSPACE=default\nSANDBOX_NAME="your-sandbox-name"',
+          },
+          {
+            kind: "paragraph",
+            text: "Use the exact sandbox name you saved in step 8. Do not generate a new timestamped name here; it would point to a sandbox that does not exist.",
+          },
+          {
+            kind: "code",
+            title: "Log in again if needed",
+            code: 'openshell gateway login "$GATEWAY_NAME"',
+          },
+        ],
+      },
+      {
         kind: "code",
         title: "Download the result",
+        description:
+          "The download command copies the Markdown file created by the LLM from the hosted sandbox onto your local machine.",
         code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox download \\\n  "$SANDBOX_NAME" \\\n  /sandbox/output/work-summary.md \\\n  .',
       },
     ],

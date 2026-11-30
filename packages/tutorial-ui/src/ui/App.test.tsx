@@ -23,10 +23,14 @@ test("renders the overview by default", () => {
   render(<TutorialApp />);
 
   expect(
-    screen.getByText(
-      "A Beginner’s Guide to HyperShell: Running Prompts from the CLI",
-    ),
+    screen.getByRole("heading", {
+      level: 1,
+      name: "Running Prompts from the CLI",
+    }),
   ).not.toBeNull();
+  expect(screen.getByText("CLI tutorial")).not.toBeNull();
+  expect(screen.getByText("Reusable sandbox template")).not.toBeNull();
+  expect(screen.getByRole("button", { name: "Get started" })).not.toBeNull();
 });
 
 test("opens a step directly and shows progress context", () => {
@@ -55,5 +59,29 @@ test("copies a step command", () => {
 
   expect(writeText).toHaveBeenCalledWith(
     "hsctl login --url https://api.hyp2.infra.hypershell.app/",
+  );
+});
+
+test("shows the download description between its heading and command", () => {
+  render(<TutorialApp />);
+
+  act(() => {
+    setHashRoute("#/step/11");
+  });
+
+  const heading = screen.getByRole("heading", {
+    level: 3,
+    name: "Download the result",
+  });
+  const description = screen.getByText(
+    "The download command copies the Markdown file created by the LLM from the hosted sandbox onto your local machine.",
+  );
+  const command = screen.getByText(/sandbox download/);
+
+  expect(heading.compareDocumentPosition(description)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+  expect(description.compareDocumentPosition(command)).toBe(
+    Node.DOCUMENT_POSITION_FOLLOWING,
   );
 });

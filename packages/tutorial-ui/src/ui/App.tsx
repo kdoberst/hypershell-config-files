@@ -1,4 +1,5 @@
 import {
+  Alert,
   Button,
   Breadcrumb,
   BreadcrumbItem,
@@ -33,9 +34,13 @@ import {
 import {
   CameraIcon,
   CheckCircleIcon,
+  CloudIcon,
   FileCodeIcon,
   LightbulbIcon,
   RhUiInProgressIcon,
+  RhUiRocketIcon,
+  ShieldAltIcon,
+  TerminalIcon,
 } from "@patternfly/react-icons";
 import { type ReactNode, useCallback, useEffect, useId, useState } from "react";
 
@@ -75,7 +80,15 @@ function useHashRoute(): Route {
   return route;
 }
 
-function CopyableCode({ title, code }: { title: string; code: string }) {
+function CopyableCode({
+  title,
+  code,
+  description,
+}: {
+  title: string;
+  code: string;
+  description?: string;
+}) {
   const id = useId();
   const [copyResult, setCopyResult] = useState<"copied" | "error">();
 
@@ -91,6 +104,7 @@ function CopyableCode({ title, code }: { title: string; code: string }) {
   return (
     <section aria-label={title} className="tutorial-command">
       <h3>{title}</h3>
+      {description ? <p>{description}</p> : null}
       <CodeBlock
         actions={
           <CodeBlockAction>
@@ -128,6 +142,25 @@ function StepBlockContent({ block }: { block: StepBlock }) {
     return <p>{block.text}</p>;
   }
 
+  if (block.kind === "callout") {
+    return (
+      <Alert
+        className="tutorial-callout"
+        customIcon={<CloudIcon />}
+        isInline
+        title={block.title}
+        variant="info"
+      >
+        <>
+          {block.text}
+          {block.details?.map((detail, index) => (
+            <StepBlockContent block={detail} key={index} />
+          ))}
+        </>
+      </Alert>
+    );
+  }
+
   if (block.kind === "bullets") {
     return (
       <List>
@@ -138,7 +171,13 @@ function StepBlockContent({ block }: { block: StepBlock }) {
     );
   }
 
-  return <CopyableCode code={block.code} title={block.title} />;
+  return (
+    <CopyableCode
+      code={block.code}
+      description={block.description}
+      title={block.title}
+    />
+  );
 }
 
 function ScreenshotPlaceholder({ caption }: { caption: string }) {
@@ -210,46 +249,130 @@ function StepProgress({
 function Overview({ onStart }: { onStart: () => void }) {
   return (
     <div className="tutorial-content">
-      <Card isLarge>
-        <CardTitle>{tutorialTitle}</CardTitle>
+      <Card isLarge className="tutorial-hero-card">
         <CardBody>
-          <p>{tutorialIntro}</p>
-          <p>
-            This tutorial connects to EnMaaS using Claude and assumes you are a
-            Red Hat employee with access to Red Hat’s Jira instance.
-          </p>
-          <Flex alignItems={{ default: "alignItemsCenter" }}>
-            <FlexItem>
-              <Button onClick={onStart} variant="primary">
-                Start step 1
-              </Button>
-            </FlexItem>
-            <FlexItem>
-              <span>{tutorialSteps.length} guided steps</span>
-            </FlexItem>
-          </Flex>
+          <div className="tutorial-overview-grid">
+            <div className="tutorial-hero-copy">
+              <span className="tutorial-edition-badge">
+                <TerminalIcon aria-hidden="true" />
+                CLI tutorial
+              </span>
+              <p className="tutorial-eyebrow">
+                A Beginner’s Guide to HyperShell
+              </p>
+              <h1>Running Prompts from the CLI</h1>
+              <p className="tutorial-intro">{tutorialIntro}</p>
+              <p className="tutorial-edition-note">
+                This is the command-line edition of the tutorial. A UI-only
+                version of the same walkthrough will follow.
+              </p>
+              <Flex className="tutorial-hero-points">
+                <FlexItem>
+                  <ShieldAltIcon aria-hidden="true" />
+                  Secure cloud sandbox
+                </FlexItem>
+                <FlexItem>
+                  <CloudIcon aria-hidden="true" />
+                  Runs off your laptop
+                </FlexItem>
+                <FlexItem>
+                  <RhUiRocketIcon aria-hidden="true" />
+                  Reusable sandbox template
+                </FlexItem>
+              </Flex>
+            </div>
+            <div className="tutorial-hero-terminal" aria-hidden="true">
+              <div className="tutorial-terminal-titlebar">
+                <span></span>
+                <span></span>
+                <span></span>
+                HyperShell CLI
+              </div>
+              <pre>
+                <code>{`$ hsctl create gateway \\
+    --name work-summary
+
+$ openshell sandbox create \\
+    --template work-summary
+
+✓ Prompt running in the cloud`}</code>
+              </pre>
+            </div>
+          </div>
         </CardBody>
       </Card>
-      <Card>
-        <CardTitle>What you will build</CardTitle>
-        <CardBody>
-          <List>
-            <ListItem>
-              A reusable HyperShell gateway and workspace setup
-            </ListItem>
-            <ListItem>
-              Profiles and providers for EnMaaS, GitHub, and Jira
-            </ListItem>
-            <ListItem>A sandbox template and a running agent sandbox</ListItem>
-            <ListItem>A downloaded work-summary.md result</ListItem>
-          </List>
-        </CardBody>
-      </Card>
-      <Card>
+      <div className="tutorial-overview-columns">
+        <Card className="tutorial-section-card">
+          <CardTitle>Why HyperShell?</CardTitle>
+          <CardBody>
+            <List className="tutorial-value-list">
+              <ListItem>
+                <strong>Keep your laptop free.</strong> Long or overnight
+                prompts run in a cloud sandbox instead of tying up your local
+                terminal.
+              </ListItem>
+              <ListItem>
+                <strong>Run work in a safer place.</strong> Credentials and
+                prompt execution live in the sandbox environment rather than in
+                an ad-hoc process on your laptop.
+              </ListItem>
+              <ListItem>
+                <strong>Make the next run easier.</strong> You will create a
+                sandbox template so future sandboxes reuse your profiles,
+                provider settings, and uploaded files.
+              </ListItem>
+            </List>
+          </CardBody>
+        </Card>
+        <Card className="tutorial-section-card">
+          <CardTitle>What you will build</CardTitle>
+          <CardBody>
+            <List className="tutorial-value-list">
+              <ListItem>A reusable HyperShell gateway and workspace</ListItem>
+              <ListItem>
+                Profiles and providers for EnMaaS, GitHub, and Jira
+              </ListItem>
+              <ListItem>
+                A reusable sandbox template for fast future runs
+              </ListItem>
+              <ListItem>
+                A running agent sandbox and its work-summary.md result
+              </ListItem>
+            </List>
+          </CardBody>
+        </Card>
+      </div>
+      <Card className="tutorial-section-card">
         <CardTitle>Before you begin</CardTitle>
         <CardBody>
-          Keep a terminal open. Every command is copy-ready, and each page tells
-          you what you should see before moving on.
+          <p>
+            Keep a terminal open. Every command is copy-ready, and each page
+            tells you what you should see before moving on. This tutorial
+            connects to EnMaaS using Claude and assumes you are a Red Hat
+            employee with access to Red Hat’s Jira instance.
+          </p>
+        </CardBody>
+      </Card>
+      <Card className="tutorial-start-card">
+        <CardBody>
+          <Flex
+            alignItems={{ default: "alignItemsCenter" }}
+            justifyContent={{ default: "justifyContentSpaceBetween" }}
+            className="tutorial-start-row"
+          >
+            <FlexItem>
+              <h2>Ready to build your secure prompt workspace?</h2>
+              <p>
+                Start with {tutorialSteps.length} guided CLI steps, then reuse
+                your template whenever you need another sandbox.
+              </p>
+            </FlexItem>
+            <FlexItem>
+              <Button onClick={onStart} variant="primary">
+                Get started
+              </Button>
+            </FlexItem>
+          </Flex>
         </CardBody>
       </Card>
     </div>

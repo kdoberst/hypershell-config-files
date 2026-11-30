@@ -23,6 +23,192 @@ body {
   margin-inline: auto;
 }
 
+.tutorial-hero-card {
+  overflow: hidden;
+}
+
+.tutorial-hero-card > .pf-v6-c-card__body {
+  background:
+    radial-gradient(
+      circle at 12rem 0,
+      rgba(64, 138, 255, 0.18),
+      transparent 55%
+    ),
+    linear-gradient(135deg, #f7f9ff, #ffffff 55%, #edf4ff);
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.tutorial-overview-grid {
+  align-items: center;
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  grid-template-columns: minmax(0, 1.15fr) minmax(17rem, 0.85fr);
+}
+
+.tutorial-hero-copy {
+  display: grid;
+  gap: 1rem;
+}
+
+.tutorial-edition-badge {
+  align-items: center;
+  background: #1b1b1b;
+  border-radius: 999px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 700;
+  gap: 0.5rem;
+  justify-self: start;
+  letter-spacing: 0.02em;
+  padding: 0.45rem 0.8rem;
+}
+
+.tutorial-edition-badge svg {
+  height: 1rem;
+  width: 1rem;
+}
+
+.tutorial-eyebrow {
+  color: var(--pf-t--global--text--color--subtle, #4d4d4d);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.tutorial-hero-copy h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.1;
+  margin: 0;
+}
+
+.tutorial-intro {
+  color: var(--pf-t--global--text--color--regular, #151515);
+  font-size: 1.1rem;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 42rem;
+}
+
+.tutorial-edition-note {
+  border-left: 3px solid
+    var(--pf-t--global--color--status--info--default, #2b9af3);
+  color: var(--pf-t--global--text--color--subtle, #4d4d4d);
+  margin: 0;
+  padding-left: 0.75rem;
+}
+
+.tutorial-hero-points {
+  gap: 0.75rem;
+}
+
+.tutorial-hero-points > .pf-v6-c-flex__item {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(28, 103, 184, 0.2);
+  border-radius: 999px;
+  color: #17325f;
+  display: inline-flex;
+  font-size: 0.875rem;
+  font-weight: 650;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+}
+
+.tutorial-hero-points svg {
+  color: var(--pf-t--global--color--status--info--default, #2b9af3);
+  height: 1rem;
+  width: 1rem;
+}
+
+.tutorial-hero-terminal {
+  background: #171717;
+  border-radius: var(--pf-t--global--border--radius--large, 0.75rem);
+  box-shadow: 0 1.25rem 2.25rem rgba(21, 21, 21, 0.2);
+  overflow: hidden;
+}
+
+.tutorial-terminal-titlebar {
+  align-items: center;
+  background: #2b2b2b;
+  color: #d8d8d8;
+  display: flex;
+  font-size: 0.8rem;
+  gap: 0.45rem;
+  padding: 0.7rem 0.85rem;
+}
+
+.tutorial-terminal-titlebar span {
+  background: #596170;
+  border-radius: 50%;
+  height: 0.65rem;
+  width: 0.65rem;
+}
+
+.tutorial-terminal-titlebar span:nth-child(1) {
+  background: #f16d7a;
+}
+
+.tutorial-terminal-titlebar span:nth-child(2) {
+  background: #f0c150;
+}
+
+.tutorial-terminal-titlebar span:nth-child(3) {
+  background: #70c69c;
+  margin-right: 0.35rem;
+}
+
+.tutorial-hero-terminal pre {
+  color: #e5f3ff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.83rem;
+  line-height: 1.7;
+  margin: 0;
+  min-height: 15rem;
+  overflow-x: auto;
+  padding: 1.25rem;
+  white-space: pre-wrap;
+}
+
+.tutorial-overview-columns {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tutorial-section-card {
+  min-width: 0;
+}
+
+.tutorial-value-list {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding-inline-start: 1.15rem;
+}
+
+.tutorial-start-card {
+  background: linear-gradient(120deg, #17325f, #265aa3);
+  color: #fff;
+}
+
+.tutorial-start-row {
+  gap: 1.25rem;
+}
+
+.tutorial-start-card h2 {
+  color: #fff;
+  font-size: 1.35rem;
+  margin: 0 0 0.35rem;
+}
+
+.tutorial-start-card p {
+  color: rgba(255, 255, 255, 0.85);
+  margin: 0;
+}
+
 .tutorial-step-header {
   background: linear-gradient(
     135deg,
@@ -120,6 +306,18 @@ body {
   margin-block-start: 1.75rem;
 }
 
+.tutorial-callout {
+  margin-block-start: 1.25rem;
+}
+
+.tutorial-callout .tutorial-command {
+  margin-block: 1rem 0.75rem;
+}
+
+.tutorial-callout p {
+  margin: 0.25rem 0 0;
+}
+
 .tutorial-screenshot-placeholder {
   align-items: center;
   border: 2px dashed var(--pf-t--global--border--color--default, #d2d2d2);
@@ -153,6 +351,11 @@ body {
 @media (max-width: 640px) {
   .tutorial-main {
     padding: 1.25rem 1rem 3rem;
+  }
+
+  .tutorial-overview-grid,
+  .tutorial-overview-columns {
+    grid-template-columns: 1fr;
   }
 
   .tutorial-pagination {
