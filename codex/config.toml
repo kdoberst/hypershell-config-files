@@ -1,6 +1,6 @@
 model = "rits/zai-org/glm-5-3"
 model_provider = "enmaas"
-sandbox_mode = "danger-full-access"
+# sandbox_mode = "danger-full-access"
 approval_policy = "never"
 
 [model_providers.enmaas]
