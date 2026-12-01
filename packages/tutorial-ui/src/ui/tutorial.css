@@ -178,8 +178,24 @@ body {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.tutorial-landing-grid {
+  display: grid;
+  gap: var(--pf-t--global--spacer--lg, 1.5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .tutorial-section-card {
   min-width: 0;
+}
+
+.tutorial-why-card {
+  background:
+    radial-gradient(
+      circle at 12rem 0,
+      rgba(64, 138, 255, 0.18),
+      transparent 55%
+    ),
+    linear-gradient(135deg, #f7f9ff, #ffffff 55%, #edf4ff);
 }
 
 .tutorial-value-list {
@@ -341,6 +357,33 @@ body {
   font-weight: 600;
 }
 
+.tutorial-screenshots {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.tutorial-screenshot {
+  background: var(--pf-t--global--background--color--primary--default, #fff);
+  border: 1px solid var(--pf-t--global--border--color--default, #d2d2d2);
+  border-radius: var(--pf-t--global--border--radius--medium, 0.5rem);
+  margin: 0;
+  overflow: hidden;
+  padding: 0.5rem;
+}
+
+.tutorial-screenshot img {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.tutorial-screenshot figcaption {
+  color: var(--pf-t--global--text--color--subtle, #4d4d4d);
+  font-size: 0.875rem;
+  padding-top: 0.5rem;
+}
+
 .tutorial-pagination {
   display: flex;
   flex-wrap: wrap;
@@ -354,7 +397,8 @@ body {
   }
 
   .tutorial-overview-grid,
-  .tutorial-overview-columns {
+  .tutorial-overview-columns,
+  .tutorial-landing-grid {
     grid-template-columns: 1fr;
   }
 

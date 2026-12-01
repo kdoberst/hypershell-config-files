@@ -139,7 +139,7 @@ def command_search(args: argparse.Namespace) -> Any:
     }
     if args.start_at:
         payload["startAt"] = args.start_at
-    return request("POST", "/search", payload=payload)
+    return request("POST", "/search/jql", payload=payload)
 
 
 def command_get(args: argparse.Namespace) -> Any:

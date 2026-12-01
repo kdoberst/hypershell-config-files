@@ -20,6 +20,8 @@ Use this skill when the user wants a current summary of their open work across G
 
 If Jira credentials are missing, still produce the GitHub summary and note that Jira was unavailable.
 
+Never print environment variables or credential values. If Jira authentication fails, ask the user to check the Jira provider instead of inspecting secrets.
+
 ## Data to collect
 
 ### GitHub
@@ -31,7 +33,7 @@ gh search prs \
   --assignee "@me" \
   --state open \
   --limit 100 \
-  --json number,title,url,repository,updatedAt,isDraft,reviewDecision
+  --json number,title,url,repository,updatedAt,isDraft
 
 gh search issues \
   --assignee "@me" \

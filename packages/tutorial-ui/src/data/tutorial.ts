@@ -1,11 +1,15 @@
 export type StepBlock =
   | { kind: "paragraph"; text: string }
   | { kind: "bullets"; items: readonly string[] }
+  | { kind: "linkedBullets"; items: readonly StepLink[] }
   | { kind: "code"; title: string; code: string; description?: string }
+  | { kind: "terminalOutput"; title: string; output: string; note?: string }
+  | { kind: "screenshot"; src: string; caption: string }
   | {
       kind: "callout";
       title: string;
       text: string;
+      variant?: "info" | "warning";
       details?: readonly StepBlock[];
     };
 
@@ -17,7 +21,49 @@ export interface TutorialStep {
   readonly why: string;
   readonly blocks: readonly StepBlock[];
   readonly expectedResult: string;
-  readonly screenshotCaption: string;
+  readonly beforeYouContinue?: readonly StepBlock[];
+  readonly verification?: StepVerification;
+  readonly screenshotCaption?: string;
+  readonly screenshots?: readonly StepScreenshot[];
+}
+
+export interface StepScreenshot {
+  readonly src: string;
+  readonly caption: string;
+}
+
+export interface StepVerification {
+  readonly title?: string;
+  readonly command?: string;
+  readonly output: string;
+  readonly note?: string;
+}
+
+export interface Tutorial {
+  readonly slug: string;
+  readonly edition: string;
+  readonly eyebrow: string;
+  readonly heading: string;
+  readonly intro: string;
+  readonly badges: readonly TutorialBadge[];
+  readonly beforeYouBegin: string;
+  readonly outcomes: readonly string[];
+  readonly previewTitle: string;
+  readonly preview: string;
+  readonly steps: readonly TutorialStep[];
+}
+
+export interface StepLink {
+  readonly text: string;
+  readonly href?: string;
+  readonly detail?: string;
+  readonly children?: readonly StepLink[];
+}
+
+export interface TutorialBadge {
+  readonly text: string;
+  readonly color: "blue" | "teal" | "green" | "purple";
+  readonly icon?: "screen" | "code" | "github";
 }
 
 export const tutorialTitle =
@@ -34,33 +80,64 @@ export const tutorialSteps: readonly TutorialStep[] = [
     why: "Your sandbox will connect to outside systems on your behalf. Getting the access ready now keeps the rest of the tutorial calm and predictable.",
     blocks: [
       {
-        kind: "bullets",
-        items: [
-          "EnMaaS key, for the Claude model",
-          "GitHub personal access token, for pull requests and issues",
-          "Jira API token, for Jira items",
-        ],
+        kind: "paragraph",
+        text: "In this tutorial, you will use several tools. Please download the following:",
       },
       {
-        kind: "bullets",
+        kind: "linkedBullets",
         items: [
-          "HyperShell CLI (hsctl)",
-          "OpenShell CLI",
-          "jq, if you want the gateway ID command to be copy-and-paste ready",
+          {
+            text: "EnMaaS key",
+            href: "https://source.redhat.com/departments/products_and_global_engineering/workload_management/enmaas",
+            detail: "for the Claude model",
+          },
+          {
+            text: "GitHub personal access token",
+            href: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+            detail: "for pull requests and issues",
+          },
+          {
+            text: "Jira API token",
+            href: "https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/",
+            detail: "for Jira items",
+          },
+          {
+            text: "HyperShell CLI (hsctl)",
+            href: "https://github.com/openshift-online/hypershell/releases/latest",
+          },
+          {
+            text: "OpenShell CLI",
+            href: "https://docs.nvidia.com/openshell/latest/about/installation",
+            detail: "or run brew install openshell on macOS",
+          },
+          {
+            text: "jq",
+            href: "https://jqlang.org/download/",
+            detail: "to get gateway IDs and other values",
+          },
         ],
       },
     ],
     expectedResult:
-      "You can open a terminal and run hsctl --help and openshell --help successfully, and you have the three access tokens ready in a safe place.",
-    screenshotCaption: "Both CLI help commands succeeding in a clean terminal",
+      "This verify command prints out a version for the tools needed: hsctl, openshell, and jq. In addition, ensure that you have the three access tokens ready in a safe place.",
+    verification: {
+      command:
+        "printf 'hsctl: '; hsctl version; printf 'openshell: '; openshell --version; printf 'jq: '; jq --version",
+      output: "hsctl: 0.1.0\nopenshell: openshell 0.1.7\njq: jq-1.7.1-apple",
+      note: "Your exact versions may differ from this example. As long as the command prints one version for each tool, your setup is ready.",
+    },
   },
   {
     number: 2,
     slug: "log-in-to-hypershell",
     title: "Log in to HyperShell",
     summary: "Connect hsctl to the HyperShell control plane.",
-    why: "hsctl is the tool that creates your gateway. It needs to authenticate to the control plane, not to a gateway or the web app.",
+    why: "You log in to hsctl so it can create your gateway in the next step.",
     blocks: [
+      {
+        kind: "paragraph",
+        text: "Connect hsctl to HyperShell so it can create resources on your behalf.",
+      },
       {
         kind: "code",
         title: "Log in to HyperShell",
@@ -68,20 +145,29 @@ export const tutorialSteps: readonly TutorialStep[] = [
       },
     ],
     expectedResult:
-      "A browser opens, the login succeeds, and hsctl says your credentials were saved locally.",
-    screenshotCaption: "Successful hsctl login message",
+      'A browser opens, the login succeeds, and hsctl says "Login successful. Configuration saved."',
   },
   {
     number: 3,
     slug: "create-your-gateway",
     title: "Create your gateway",
-    summary: "Create a reusable home base for your workspaces and sandboxes.",
-    why: "A gateway owns your workspaces, profiles, providers, templates, and sandboxes. Creating it now gives everything else a stable place to live.",
+    summary: "Create the reusable home base for your workspaces and sandboxes.",
+    why: "A gateway owns the resources for your work. Think of a workspace as a folder inside the gateway: it can hold its own permissions, providers, templates, and sandboxes. Separating work into workspaces gives each project its own security boundary.",
     blocks: [
       {
+        kind: "paragraph",
+        text: "Create the gateway and set the workspace names that the remaining commands will use.",
+      },
+      {
         kind: "code",
-        title: "Set friendly names",
+        title: "Set your gateway and workspace names",
+        description:
+          "Use lowercase letters, numbers, and hyphens for both names, and begin and end each name with a letter or number. Keep the workspace name to 19 characters or fewer. The default workspace is named default and is used automatically when you do not specify a workspace.",
         code: "GATEWAY_NAME=simple-cli\nWORKSPACE=default",
+      },
+      {
+        kind: "paragraph",
+        text: "If you choose a workspace other than default, you will create it in the next step after OpenShell connects to the gateway.",
       },
       {
         kind: "code",
@@ -91,44 +177,71 @@ export const tutorialSteps: readonly TutorialStep[] = [
       {
         kind: "code",
         title: "Capture the gateway ID with jq",
+        description:
+          "This saves the newly created gateway ID for use in future commands.",
         code: 'GATEWAY_ID="$(hsctl list gateways -o json | jq -r --arg name "$GATEWAY_NAME" \'.items[] | select(.name == $name) | .id\')"',
       },
-      {
-        kind: "paragraph",
-        text: "If you would rather not install jq, run hsctl list gateways, copy your gateway ID, and set GATEWAY_ID manually.",
-      },
-      { kind: "code", title: "Confirm the ID", code: 'echo "$GATEWAY_ID"' },
     ],
     expectedResult:
-      "The final echo command prints a non-empty gateway ID. Keep your terminal open because the next steps use GATEWAY_NAME, WORKSPACE, and GATEWAY_ID.",
-    screenshotCaption: "Gateway list showing simple-cli and its ID",
+      "The gateway list shows your gateway with a non-empty ID. Keep your terminal open because the next steps use GATEWAY_NAME, WORKSPACE, and GATEWAY_ID.",
+    verification: {
+      command: "hsctl list gateways --columns name,id",
+      output: "NAME       ID\nsimple-cli  3MntjWCws14jg1YwVjHcZxR68cp",
+      note: "Your gateway ID will be different from this example.",
+    },
   },
   {
     number: 4,
     slug: "connect-openshell",
-    title: "Connect OpenShell to your gateway",
-    summary: "Point the OpenShell CLI at the new gateway.",
-    why: "openshell manages profiles, providers, templates, and sandboxes. It talks to the gateway itself, while hsctl talks to the HyperShell control plane.",
+    title: "Connect OpenShell and create your workspace",
+    summary:
+      "Point the OpenShell CLI at the new gateway and create the workspace.",
+    why: "Connecting your gateway to OpenShell lets the openshell CLI discover the gateway and connect to it. After that, you can use openshell to manage the resources inside the gateway.",
     blocks: [
       {
+        kind: "paragraph",
+        text: "Connect OpenShell to your new gateway and create your workspace if it is not the default.",
+      },
+      {
         kind: "code",
-        title: "Ask HyperShell for the exact connection command",
+        title: "Get the command that connects OpenShell to your gateway",
+        description:
+          "This command prints a connection command that is specific to your gateway.",
         code: 'hsctl get gateway "$GATEWAY_ID" --show-connection',
       },
       {
-        kind: "paragraph",
-        text: "Copy the openshell gateway add ... command from step 1 of that output and run it in your terminal.",
+        kind: "terminalOutput",
+        title: "Example output: the command to run",
+        output:
+          "# 1. Log in to the gateway\nopenshell gateway add \\\n  --name simple-cli \\\n  --oidc-issuer https://keycloak.hyp2.infra.hypershell.app/realms/hypershell \\\n  --oidc-client-id aa11aa22aa33aa44aa55aa66aa \\\n  --oidc-audience bb11bb22bb33bb44bb55bb66bb \\\n  gw-openshell-0011223344556677.hyp2-spoke1.infra.hypershell.app:443",
+        note: "Your gateway name, IDs, and host will be different. Copy the complete openshell gateway add command from your output.",
+      },
+      {
+        kind: "callout",
+        title: "Required: run the command in the output",
+        text: "Find the section that starts with # 1. Log in to the gateway, copy the complete openshell gateway add command, and run it in your terminal. You cannot log in to the gateway until this command succeeds. The output may also include numbered provider examples; you do not need those for this tutorial.",
+        variant: "warning",
       },
       {
         kind: "code",
         title: "Log in to the gateway",
         code: 'openshell gateway login "$GATEWAY_NAME"',
       },
+      {
+        kind: "code",
+        title: "Create a non-default workspace",
+        code: 'if [ "$WORKSPACE" != "default" ]; then\n  openshell -g "$GATEWAY_NAME" workspace create --name "$WORKSPACE"\nfi',
+      },
     ],
     expectedResult:
-      "The gateway add command finishes without an error and openshell gateway login succeeds.",
-    screenshotCaption:
-      "Connection output followed by a successful gateway login",
+      "Ensure that the gateway is available to the OpenShell CLI by listing the known gateways.",
+    verification: {
+      title: "View known gateways",
+      command: "openshell gateway list",
+      output:
+        "NAME       ENDPOINT                                                                    TYPE    SOURCE  AUTH\n* simple-cli  https://gw-openshell-0011223344556677.hyp2-spoke1.infra.hypershell.app:443  remote  user    oidc",
+      note: "Your endpoint will be different from this example. The asterisk marks the active gateway.",
+    },
   },
   {
     number: 5,
@@ -137,6 +250,10 @@ export const tutorialSteps: readonly TutorialStep[] = [
     summary: "Add the reusable network and tool blueprints.",
     why: "Profiles define which external systems a sandbox can reach and which binaries are allowed to reach them. These three profiles provide everything the sample skill needs.",
     blocks: [
+      {
+        kind: "paragraph",
+        text: "Import the three profiles that define network and tool access for the sandbox.",
+      },
       {
         kind: "code",
         title: "Import the EnMaaS profile",
@@ -152,15 +269,17 @@ export const tutorialSteps: readonly TutorialStep[] = [
         title: "Import the Jira profile",
         code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" profile import \\\n  --url https://raw.githubusercontent.com/kdoberst/hypershell-config-files/refs/heads/main/profiles/jira.yaml',
       },
-      {
-        kind: "code",
-        title: "Confirm all three profiles",
-        code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" profile list',
-      },
     ],
     expectedResult:
       "The profile list includes the EnMaaS, GitHub, and Jira profiles.",
-    screenshotCaption: "Profile list showing enmaas, github, and jira",
+    verification: {
+      title: "View imported profiles",
+      command:
+        'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" profile list',
+      output:
+        "NAME             TYPE      CATEGORY        SOURCE    SCOPE\nenmaas-claude    provider  inference       imported  workspace\ngithub           provider  source_control  imported  workspace\njira             provider  other           imported  workspace",
+      note: "Your list may include additional profiles. Confirm that enmaas-claude, github, and jira are present.",
+    },
   },
   {
     number: 6,
@@ -169,6 +288,10 @@ export const tutorialSteps: readonly TutorialStep[] = [
     summary: "Store credentials securely for reuse.",
     why: "If profiles are blueprints, providers are secure vaults. A provider stores the real credential a profile references, so you can reuse it without putting secrets in commands or files.",
     blocks: [
+      {
+        kind: "paragraph",
+        text: "Create providers that hold your EnMaaS, GitHub, and Jira credentials.",
+      },
       {
         kind: "code",
         title: "Export your tokens as environment variables",
@@ -189,11 +312,21 @@ export const tutorialSteps: readonly TutorialStep[] = [
         title: "Create the Jira provider",
         code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" provider create \\\n  --name jira \\\n  --type jira \\\n  --credential JIRA_API_TOKEN',
       },
+      {
+        kind: "callout",
+        title: "Configuration is set at sandbox creation",
+        text: "Profiles and providers are sent into the sandbox when it is created. If you change a profile or provider later, create a new sandbox to use the updated configuration.",
+      },
     ],
     expectedResult:
-      "All three provider create commands complete successfully. The providers stay in your workspace for future sandboxes.",
-    screenshotCaption:
-      "Successful provider creation output for all three providers",
+      "The provider list includes the EnMaaS, GitHub, and Jira providers. They stay in your workspace for future sandboxes.",
+    verification: {
+      title: "View created providers",
+      command:
+        'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" provider list --names',
+      output: "enmaas-claude\ngithub\njira",
+      note: "Your list may include additional providers. Confirm that enmaas-claude, github, and jira are present.",
+    },
   },
   {
     number: 7,
@@ -202,6 +335,10 @@ export const tutorialSteps: readonly TutorialStep[] = [
     summary: "Save the image and environment you want each run to use.",
     why: "The template keeps your model, Jira site, and runtime settings consistent. After this step, future runs can reuse the same setup.",
     blocks: [
+      {
+        kind: "paragraph",
+        text: "Create a reusable sandbox template with the runtime image and environment settings.",
+      },
       {
         kind: "code",
         title: "Set the template name and your email",
@@ -219,7 +356,13 @@ export const tutorialSteps: readonly TutorialStep[] = [
     ],
     expectedResult:
       "The template create command succeeds and simple-agent is available in your workspace.",
-    screenshotCaption: "Template list or creation output showing simple-agent",
+    verification: {
+      title: "View sandbox templates",
+      command:
+        'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox template list --names',
+      output: "simple-agent",
+      note: "Your list may include additional templates. Confirm that simple-agent is present.",
+    },
   },
   {
     number: 8,
@@ -228,6 +371,27 @@ export const tutorialSteps: readonly TutorialStep[] = [
     summary: "Start the disposable environment that runs the agent.",
     why: "The sandbox starts from your template and attaches the three providers. Their profiles automatically contribute the network rules the sandbox needs.",
     blocks: [
+      {
+        kind: "paragraph",
+        text: "Create a detached sandbox from your template and attach the three providers.",
+      },
+      {
+        kind: "callout",
+        title: "Coming back in a new terminal session?",
+        text: "Only complete this section if you already finished steps 3-7 and closed your terminal. Shell variables do not survive a new terminal session, and you may need to log in to the gateway again.",
+        details: [
+          {
+            kind: "code",
+            title: "Restore your shell variables",
+            code: "GATEWAY_NAME=simple-cli\nWORKSPACE=default\nTEMPLATE_NAME=simple-agent",
+          },
+          {
+            kind: "code",
+            title: "Log in again if needed",
+            code: 'openshell gateway login "$GATEWAY_NAME"',
+          },
+        ],
+      },
       {
         kind: "code",
         title: "Set a short sandbox name",
@@ -240,8 +404,14 @@ export const tutorialSteps: readonly TutorialStep[] = [
       },
     ],
     expectedResult:
-      "The sandbox is created and reaches a running or ready state. Save the sandbox name; you will use it in the next three steps.",
-    screenshotCaption: "Sandbox list showing the new hs-* sandbox",
+      "The sandbox list includes your new sandbox. Save the sandbox name; you will use it in the next steps.",
+    verification: {
+      title: "View sandboxes",
+      command:
+        'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox list --names',
+      output: "hs-1130141535",
+      note: "Your sandbox name and list will be different. Confirm that the name stored in $SANDBOX_NAME appears.",
+    },
   },
   {
     number: 9,
@@ -252,12 +422,18 @@ export const tutorialSteps: readonly TutorialStep[] = [
     blocks: [
       {
         kind: "paragraph",
-        text: "Download and expand the sample skill from the hypershell-config-files repository. You should end up with a local directory named work-summary.",
+        text: "The work-summary skill collects your open GitHub pull requests, open GitHub issues, and assigned Jira items. It writes a Markdown report to /sandbox/output/work-summary.md with sections for work that is to do, in progress, and needs attention.",
       },
       {
-        kind: "code",
-        title: "Skill source",
-        code: "https://github.com/kdoberst/hypershell-config-files/tree/main/sample-skills",
+        kind: "linkedBullets",
+        items: [
+          {
+            text: "View the work-summary skill",
+            href: "https://github.com/kdoberst/hypershell-config-files/blob/main/sample-skills/work-summary/SKILL.md",
+            detail:
+              "to see exactly what it collects and how the report is formatted.",
+          },
+        ],
       },
       {
         kind: "code",
@@ -267,7 +443,13 @@ export const tutorialSteps: readonly TutorialStep[] = [
     ],
     expectedResult:
       "The upload command completes successfully and the work-summary skill is present in the sandbox.",
-    screenshotCaption: "Terminal after a successful sandbox upload",
+    verification: {
+      title: "View the uploaded files",
+      command:
+        'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox exec "$SANDBOX_NAME" -- ls /sandbox/.claude/skills/work-summary',
+      output: "SKILL.md\njira_api.py",
+      note: "Your output may include additional files. Confirm that SKILL.md and jira_api.py are present.",
+    },
   },
   {
     number: 10,
@@ -276,6 +458,10 @@ export const tutorialSteps: readonly TutorialStep[] = [
     summary: "Send the prompt from your terminal and let the sandbox work.",
     why: "Claude runs inside the sandbox, uses the attached providers, and writes the result to a predictable location. Your laptop can stay free while the prompt runs.",
     blocks: [
+      {
+        kind: "paragraph",
+        text: "Run the work-summary skill inside the sandbox and wait for it to write the result.",
+      },
       {
         kind: "code",
         title: "Run the skill",
@@ -293,8 +479,14 @@ export const tutorialSteps: readonly TutorialStep[] = [
       },
     ],
     expectedResult:
-      "The command finishes successfully and work-summary.md exists at the result path inside the sandbox.",
-    screenshotCaption: "Successful sandbox exec completion",
+      "The process list shows a claude command for the work-summary skill running inside the sandbox.",
+    verification: {
+      title: "View the running prompt process",
+      command:
+        'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox exec "$SANDBOX_NAME" -- pgrep -af "claude.*work-summary"',
+      output: '12345 claude -p "Run the work-summary skill"',
+      note: "Your process ID will differ. Run this from another terminal while the prompt is still running. If no process is returned, the prompt may have already finished; continue to the next step.",
+    },
   },
   {
     number: 11,
@@ -303,6 +495,10 @@ export const tutorialSteps: readonly TutorialStep[] = [
     summary: "Bring the generated summary back to your computer.",
     why: "Sandboxes are disposable, so copy the result out before cleanup.",
     blocks: [
+      {
+        kind: "paragraph",
+        text: "Download the generated work-summary.md file to your current directory.",
+      },
       {
         kind: "callout",
         title: "Coming back in a new terminal session?",
@@ -333,8 +529,13 @@ export const tutorialSteps: readonly TutorialStep[] = [
       },
     ],
     expectedResult:
-      "You can see work-summary.md in your current directory, and opening it shows your summarized GitHub and Jira work.",
-    screenshotCaption: "Local directory containing work-summary.md",
+      "The downloaded work-summary.md contains your summarized GitHub and Jira work.",
+    verification: {
+      title: "Expected Markdown result",
+      output:
+        "# Work Summary\n\n## GitHub pull requests\n| PR | Repository | Status | Updated | Notes |\n|---|---|---|---|---|\n\n## GitHub issues\n| Issue | Repository | Labels | Updated |\n|---|---|---|---|\n\n## Jira items\n| Issue | Summary | Status | Priority | Updated |\n|---|---|---|---|---|",
+      note: "Your rows and dates will differ. Open work-summary.md to review your summarized work.",
+    },
   },
   {
     number: 12,
@@ -344,13 +545,49 @@ export const tutorialSteps: readonly TutorialStep[] = [
     why: "Sandboxes are intended to run a single prompt or script and then be deleted. Keeping the gateway, profiles, providers, and template makes your next run faster.",
     blocks: [
       {
+        kind: "paragraph",
+        text: "Delete the disposable sandbox while keeping the reusable gateway setup.",
+      },
+      {
         kind: "code",
         title: "Delete the sandbox",
         code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox delete "$SANDBOX_NAME"',
       },
     ],
     expectedResult:
-      "The sandbox is deleted. The gateway, profiles, providers, and template remain available for future runs.",
-    screenshotCaption: "Sandbox list no longer showing the deleted sandbox",
+      "The sandbox list no longer includes the sandbox you deleted. The gateway, profiles, providers, and template remain available for future runs.",
+    verification: {
+      title: "View remaining sandboxes",
+      command:
+        'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox list --names',
+      output: "another-sandbox",
+      note: "Your list may be empty or contain other sandboxes. Confirm that the name stored in $SANDBOX_NAME no longer appears.",
+    },
   },
 ];
+
+export const cliTutorial: Tutorial = {
+  slug: "cli",
+  edition: "CLI tutorial",
+  eyebrow: "A Beginner’s Guide to HyperShell",
+  heading: "Running Prompts from the CLI",
+  intro: tutorialIntro,
+  badges: [{ text: "CLI", color: "green", icon: "code" }],
+  beforeYouBegin:
+    "Keep a terminal open. Every command is copy-ready, and each page tells you what you should see before moving on. This tutorial connects to EnMaaS using Claude and assumes you are a Red Hat employee with access to Red Hat’s Jira instance.",
+  outcomes: [
+    "A reusable HyperShell gateway and workspace",
+    "Profiles and providers for EnMaaS, GitHub, and Jira",
+    "A reusable sandbox template for fast future runs",
+    "A running agent sandbox and its work-summary.md result",
+  ],
+  previewTitle: "HyperShell CLI",
+  preview: `$ hsctl create gateway \\
+    --name work-summary
+
+$ openshell sandbox create \\
+    --template work-summary
+
+✓ Prompt running in the cloud`,
+  steps: tutorialSteps,
+};

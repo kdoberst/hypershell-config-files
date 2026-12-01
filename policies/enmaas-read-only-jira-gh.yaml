@@ -39,6 +39,9 @@ network_policies:
               path: /rest/api/3/search
           - allow:
               method: POST
+              path: /rest/api/3/search/jql
+          - allow:
+              method: POST
               path: /rest/api/3/issue
           - allow:
               method: PUT
