@@ -1,10 +1,12 @@
 import type { Tutorial } from "./tutorial";
 import uiActionGetArtifact from "../screenshots/ui-action-get-artifact.png";
-import uiAddGatewayGhActions from "../screenshots/ui-add-gateway-gh-actions.png";
 import uiAddGhSecrets from "../screenshots/ui-add-gh-secrets.png";
 import uiAddMember from "../screenshots/ui-add-member.png";
+import uiCreateGateway from "../screenshots/ui-create-gateway.png";
 import uiCreateServiceAccount from "../screenshots/ui-create-service-account.png";
 import uiCreateTemplateGhActions from "../screenshots/ui-create-template-gh-actions.png";
+import uiGatewayInstallProgress from "../screenshots/ui-gatewayinstall-progress.png";
+import uiHypershellHome from "../screenshots/ui-hypershell-home.png";
 import uiServiceAccountOidc from "../screenshots/ui-service-account-oidc.png";
 import uiServiceAccountSecret from "../screenshots/ui-service-account-secret.png";
 import uiStartAction from "../screenshots/ui-start-action.png";
@@ -54,16 +56,45 @@ jobs:
           text: "Gather the credentials you will store and choose the GitHub repository that will run the workflow.",
         },
         {
-          kind: "bullets",
+          kind: "linkedBullets",
           items: [
-            "EnMaaS key",
-            "GitHub personal access token",
-            "A GitHub repository where you can add Actions secrets",
+            {
+              text: "EnMaaS key",
+              href: "https://source.redhat.com/departments/products_and_global_engineering/workload_management/enmaas",
+            },
+            {
+              text: "GitHub personal access token",
+              href: "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+            },
+            {
+              text: "GitHub",
+              href: "https://github.com",
+              detail: "choose a repository where you can add Actions secrets",
+            },
           ],
         },
       ],
       expectedResult: "You have the credentials and repository access ready.",
-      screenshotCaption: "GitHub repository settings with Actions enabled",
+      beforeYouContinue: [
+        {
+          kind: "paragraph",
+          text: "Navigate to HyperShell in your browser:",
+        },
+        {
+          kind: "linkedBullets",
+          items: [
+            {
+              text: "HyperShell app",
+              href: "https://hypershell.app",
+            },
+          ],
+        },
+        {
+          kind: "screenshot",
+          src: uiHypershellHome,
+          caption: "HyperShell home page",
+        },
+      ],
     },
     {
       number: 2,
@@ -82,13 +113,16 @@ jobs:
           code: "github-automation",
         },
         {
-          kind: "bullets",
+          kind: "linkedBullets",
           items: [
-            "Navigate to HyperShell.",
-            "Click **Create a Gateway**.",
-            "Paste the gateway name above.",
-            "Leave the default settings unchanged.",
-            "Click **Provision gateway**.",
+            {
+              text: "Navigate to HyperShell.",
+              href: "https://hypershell.app",
+            },
+            { text: "Click **Create a Gateway**." },
+            { text: "Paste the gateway name above." },
+            { text: "Leave the default settings unchanged." },
+            { text: "Click **Provision gateway**." },
           ],
         },
       ],
@@ -96,12 +130,18 @@ jobs:
       beforeYouContinue: [
         {
           kind: "paragraph",
-          text: "HyperShell shows your new gateway.",
+          text: "Wait for all of the provision steps to complete.",
         },
         {
           kind: "screenshot",
-          src: uiAddGatewayGhActions,
-          caption: "Gateway creation form for GitHub automation",
+          src: uiGatewayInstallProgress,
+          caption: "Gateway installation progress",
+        },
+      ],
+      screenshots: [
+        {
+          src: uiCreateGateway,
+          caption: "HyperShell gateway creation form",
         },
       ],
     },
@@ -132,13 +172,28 @@ jobs:
           ],
         },
         {
-          kind: "paragraph",
-          text: "Save the client ID, client secret, service account subject, OIDC issuer, OIDC audience, and gateway URL before closing the setup modal. You may need to expand Use with the OpenShell CLI to see the OIDC and gateway values.",
+          kind: "screenshot",
+          src: uiCreateServiceAccount,
+          caption: "Service account creation form",
         },
         {
-          kind: "callout",
-          title: "Protect the client secret",
-          text: "Treat the service account client secret like a password. Do not put it in your repository.",
+          kind: "paragraph",
+          text: "Do not close the **Set up** modal yet. The values GitHub Actions needs are shown only while it is open.",
+        },
+        {
+          kind: "paragraph",
+          text: "Expand **Use with the OpenShell CLI** and save all six values below.",
+        },
+        {
+          kind: "bullets",
+          items: [
+            "Service account subject",
+            "Gateway URL",
+            "OIDC issuer",
+            "OIDC client ID",
+            "OIDC audience",
+            "OIDC client secret",
+          ],
         },
       ],
       expectedResult:
@@ -146,12 +201,18 @@ jobs:
       beforeYouContinue: [
         {
           kind: "paragraph",
-          text: "You have all six service-account values saved in a safe place.",
+          text: "Confirm that you saved these exact values:",
         },
         {
-          kind: "screenshot",
-          src: uiCreateServiceAccount,
-          caption: "Service account creation form",
+          kind: "bullets",
+          items: [
+            "Service account subject",
+            "Gateway URL",
+            "OIDC issuer",
+            "OIDC client ID",
+            "OIDC audience",
+            "OIDC client secret",
+          ],
         },
         {
           kind: "screenshot",
@@ -162,6 +223,12 @@ jobs:
           kind: "screenshot",
           src: uiServiceAccountOidc,
           caption: "Service account OIDC and gateway connection values",
+        },
+        {
+          kind: "callout",
+          title: "Protect the client secret",
+          text: "Treat the service account client secret like a password. Do not put it in your repository.",
+          variant: "warning",
         },
       ],
     },

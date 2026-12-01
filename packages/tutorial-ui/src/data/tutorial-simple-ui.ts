@@ -125,13 +125,21 @@ export const simpleUiTutorial: Tutorial = {
           text: "From the HyperShell home page, create the gateway that will own everything you make in this tutorial.",
         },
         {
-          kind: "bullets",
+          kind: "linkedBullets",
           items: [
-            "Click on the **Create a gateway** button.",
-            "Enter a name you will recognize later, such as tutorial-gateway.",
-            "Keep the default cloud and settings selected. They are recommended for general-purpose workloads.",
-            "Click on the **Provision gateway** button.",
-            "Wait for provisioning to finish.",
+            {
+              text: "Navigate to HyperShell.",
+              href: "https://hypershell.app",
+            },
+            { text: "Click on the **Create a gateway** button." },
+            {
+              text: "Enter a name you will recognize later, such as tutorial-gateway.",
+            },
+            {
+              text: "Keep the default cloud and settings selected. They are recommended for general-purpose workloads.",
+            },
+            { text: "Click on the **Provision gateway** button." },
+            { text: "Wait for provisioning to finish." },
           ],
         },
       ],
