@@ -164,7 +164,7 @@ test("removes provider instructions when moving to the next UI step", () => {
   const providerButtons = screen
     .getAllByRole("listitem")
     .filter((item) =>
-      item.textContent?.startsWith("Click on the Add provider button."),
+      item.textContent.startsWith("Click on the Add provider button."),
     );
   expect(providerButtons).toHaveLength(3);
 
@@ -182,14 +182,14 @@ test("removes provider instructions when moving to the next UI step", () => {
     screen
       .getAllByRole("listitem")
       .filter((item) =>
-        item.textContent?.startsWith("Click on the Add provider button."),
+        item.textContent.startsWith("Click on the Add provider button."),
       ),
   ).toHaveLength(0);
   expect(
     screen
       .getAllByRole("listitem")
       .some((item) =>
-        item.textContent?.startsWith(
+        item.textContent.startsWith(
           "Go to the Template tab and click Create template.",
         ),
       ),
