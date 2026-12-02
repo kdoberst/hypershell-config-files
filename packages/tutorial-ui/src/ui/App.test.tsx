@@ -58,7 +58,7 @@ test("opens a step directly and shows progress context", () => {
     setHashRoute("#/cli/step/5");
   });
 
-  expect(screen.getByText("Step 5 of 12")).not.toBeNull();
+  expect(screen.getByText("Step 5 of 11")).not.toBeNull();
   expect(
     screen.getByRole("heading", { level: 1, name: "Import profiles" }),
   ).not.toBeNull();
@@ -88,7 +88,7 @@ test("shows the download description between its heading and command", () => {
   render(<TutorialApp />);
 
   act(() => {
-    setHashRoute("#/cli/step/11");
+    setHashRoute("#/cli/step/10");
   });
 
   const heading = screen.getByRole("heading", {
@@ -115,7 +115,7 @@ test("opens the UI tutorial directly", () => {
     setHashRoute("#/ui/step/1");
   });
 
-  expect(screen.getByText("Step 1 of 10")).not.toBeNull();
+  expect(screen.getByText("Step 1 of 9")).not.toBeNull();
   expect(
     screen.getByRole("heading", {
       level: 1,
@@ -175,7 +175,7 @@ test("removes provider instructions when moving to the next UI step", () => {
   expect(
     screen.getByRole("heading", {
       level: 1,
-      name: "Create a sandbox template",
+      name: "Spin up your sandbox",
     }),
   ).not.toBeNull();
   expect(
@@ -190,7 +190,7 @@ test("removes provider instructions when moving to the next UI step", () => {
       .getAllByRole("listitem")
       .some((item) =>
         item.textContent.startsWith(
-          "Go to the Template tab and click Create template.",
+          "Go to the Sandboxes tab and click Create sandbox.",
         ),
       ),
   ).toBe(true);
@@ -228,7 +228,7 @@ test("opens the GitHub Actions tutorials directly", () => {
     setHashRoute("#/github-ui/step/1");
   });
 
-  expect(screen.getByText("Step 1 of 12")).not.toBeNull();
+  expect(screen.getByText("Step 1 of 11")).not.toBeNull();
   expect(
     screen.getByRole("heading", {
       level: 1,
@@ -238,10 +238,10 @@ test("opens the GitHub Actions tutorials directly", () => {
   expect(screen.getByText("GitHub Actions UI tutorial")).not.toBeNull();
 
   act(() => {
-    setHashRoute("#/github-cli/step/14");
+    setHashRoute("#/github-cli/step/13");
   });
 
-  expect(screen.getByText("Step 14 of 14")).not.toBeNull();
+  expect(screen.getByText("Step 13 of 13")).not.toBeNull();
   expect(
     screen.getByRole("heading", { level: 1, name: "Retrieve your result" }),
   ).not.toBeNull();

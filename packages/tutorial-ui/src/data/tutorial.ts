@@ -6,12 +6,23 @@ export type StepBlock =
   | { kind: "terminalOutput"; title: string; output: string; note?: string }
   | { kind: "screenshot"; src: string; caption: string }
   | {
+      kind: "envVars";
+      title: string;
+      vars: readonly EnvVar[];
+      description?: string;
+    }
+  | {
       kind: "callout";
       title: string;
       text: string;
       variant?: "info" | "warning";
       details?: readonly StepBlock[];
     };
+
+export interface EnvVar {
+  readonly name: string;
+  readonly value: string;
+}
 
 export interface TutorialStep {
   readonly number: number;
@@ -152,7 +163,7 @@ export const tutorialSteps: readonly TutorialStep[] = [
     slug: "create-your-gateway",
     title: "Create your gateway",
     summary: "Create the reusable home base for your workspaces and sandboxes.",
-    why: "A gateway owns the resources for your work. Think of a workspace as a folder inside the gateway: it can hold its own permissions, providers, templates, and sandboxes. Separating work into workspaces gives each project its own security boundary.",
+    why: "A gateway owns the resources for your work. Think of a workspace as a folder inside the gateway: it can hold its own permissions, providers, and sandboxes. Separating work into workspaces gives each project its own security boundary.",
     blocks: [
       {
         kind: "paragraph",
@@ -330,60 +341,24 @@ export const tutorialSteps: readonly TutorialStep[] = [
   },
   {
     number: 7,
-    slug: "create-template",
-    title: "Create a sandbox template",
-    summary: "Save the image and environment you want each run to use.",
-    why: "The template keeps your model, Jira site, and runtime settings consistent. After this step, future runs can reuse the same setup.",
-    blocks: [
-      {
-        kind: "paragraph",
-        text: "Create a reusable sandbox template with the runtime image and environment settings.",
-      },
-      {
-        kind: "code",
-        title: "Set the template name and your email",
-        code: "TEMPLATE_NAME=simple-agent\nJIRA_EMAIL=<you>@redhat.com",
-      },
-      {
-        kind: "code",
-        title: "Create the template",
-        code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox template create "$TEMPLATE_NAME" \\\n  --image quay.io/redhat-services-prod/hcm-eng-prod-tenant/hypershell-main/hypershell-agent-runtime-main \\\n  --env ANTHROPIC_BASE_URL=https://api.enmaas.devshift.net \\\n  --env ANTHROPIC_DEFAULT_MODEL=rits/zai-org/glm-5-3 \\\n  --env CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1 \\\n  --env CLAUDE_CODE_SIMPLE=1 \\\n  --env JIRA_SITE_URL=https://redhat.atlassian.net \\\n  --env JIRA_BASE_URL=https://redhat.atlassian.net \\\n  --env JIRA_EMAIL=$JIRA_EMAIL',
-      },
-      {
-        kind: "paragraph",
-        text: "The Jira API token and email are supplied by the Jira provider, so do not put the token in the template.",
-      },
-    ],
-    expectedResult:
-      "The template create command succeeds and simple-agent is available in your workspace.",
-    verification: {
-      title: "View sandbox templates",
-      command:
-        'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox template list --names',
-      output: "simple-agent",
-      note: "Your list may include additional templates. Confirm that simple-agent is present.",
-    },
-  },
-  {
-    number: 8,
     slug: "create-sandbox",
     title: "Spin up your sandbox",
     summary: "Start the disposable environment that runs the agent.",
-    why: "The sandbox starts from your template and attaches the three providers. Their profiles automatically contribute the network rules the sandbox needs.",
+    why: "The sandbox starts from the runtime image, environment settings, and attached providers. Their profiles automatically contribute the network rules the sandbox needs.",
     blocks: [
       {
         kind: "paragraph",
-        text: "Create a detached sandbox from your template and attach the three providers.",
+        text: "Create a detached sandbox with the runtime image, environment settings, and three providers.",
       },
       {
         kind: "callout",
         title: "Coming back in a new terminal session?",
-        text: "Only complete this section if you already finished steps 3-7 and closed your terminal. Shell variables do not survive a new terminal session, and you may need to log in to the gateway again.",
+        text: "Only complete this section if you already finished steps 3-6 and closed your terminal. Shell variables do not survive a new terminal session, and you may need to log in to the gateway again.",
         details: [
           {
             kind: "code",
             title: "Restore your shell variables",
-            code: "GATEWAY_NAME=simple-cli\nWORKSPACE=default\nTEMPLATE_NAME=simple-agent",
+            code: "GATEWAY_NAME=simple-cli\nWORKSPACE=default",
           },
           {
             kind: "code",
@@ -400,7 +375,7 @@ export const tutorialSteps: readonly TutorialStep[] = [
       {
         kind: "code",
         title: "Create the sandbox",
-        code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox create \\\n  --name "$SANDBOX_NAME" \\\n  --template "$TEMPLATE_NAME" \\\n  --provider enmaas-claude \\\n  --provider github \\\n  --provider jira \\\n  --no-auto-providers \\\n  --detach \\\n  -- sleep infinity',
+        code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox create \\\n  --name "$SANDBOX_NAME" \\\n  --image quay.io/redhat-services-prod/hcm-eng-prod-tenant/hypershell-main/hypershell-agent-runtime-main \\\n  --env ANTHROPIC_BASE_URL=https://api.enmaas.devshift.net \\\n  --env ANTHROPIC_DEFAULT_MODEL=rits/zai-org/glm-5-3 \\\n  --env CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1 \\\n  --env CLAUDE_CODE_SIMPLE=1 \\\n  --env JIRA_SITE_URL=https://redhat.atlassian.net \\\n  --env JIRA_BASE_URL=https://redhat.atlassian.net \\\n  --env JIRA_EMAIL=<you>@redhat.com \\\n  --provider enmaas-claude \\\n  --provider github \\\n  --provider jira \\\n  --no-auto-providers \\\n  --detach \\\n  -- sleep infinity',
       },
     ],
     expectedResult:
@@ -414,7 +389,7 @@ export const tutorialSteps: readonly TutorialStep[] = [
     },
   },
   {
-    number: 9,
+    number: 8,
     slug: "upload-skill",
     title: "Upload the skill",
     summary: "Put the self-contained work-summary skill in the sandbox.",
@@ -452,7 +427,7 @@ export const tutorialSteps: readonly TutorialStep[] = [
     },
   },
   {
-    number: 10,
+    number: 9,
     slug: "run-skill",
     title: "Run your skill",
     summary: "Send the prompt from your terminal and let the sandbox work.",
@@ -489,7 +464,7 @@ export const tutorialSteps: readonly TutorialStep[] = [
     },
   },
   {
-    number: 11,
+    number: 10,
     slug: "download-result",
     title: "Download your result",
     summary: "Bring the generated summary back to your computer.",
@@ -502,7 +477,7 @@ export const tutorialSteps: readonly TutorialStep[] = [
       {
         kind: "callout",
         title: "Coming back in a new terminal session?",
-        text: "Only complete this section if you closed your terminal after step 10. Shell variables do not survive a new terminal session, and you may need to log in to the gateway again.",
+        text: "Only complete this section if you closed your terminal after step 9. Shell variables do not survive a new terminal session, and you may need to log in to the gateway again.",
         details: [
           {
             kind: "code",
@@ -538,11 +513,11 @@ export const tutorialSteps: readonly TutorialStep[] = [
     },
   },
   {
-    number: 12,
+    number: 11,
     slug: "clean-up",
     title: "Clean up",
     summary: "Delete the disposable sandbox and keep the reusable pieces.",
-    why: "Sandboxes are intended to run a single prompt or script and then be deleted. Keeping the gateway, profiles, providers, and template makes your next run faster.",
+    why: "Sandboxes are intended to run a single prompt or script and then be deleted. Keeping the gateway, profiles, and providers makes your next run faster.",
     blocks: [
       {
         kind: "paragraph",
@@ -555,7 +530,7 @@ export const tutorialSteps: readonly TutorialStep[] = [
       },
     ],
     expectedResult:
-      "The sandbox list no longer includes the sandbox you deleted. The gateway, profiles, providers, and template remain available for future runs.",
+      "The sandbox list no longer includes the sandbox you deleted. The gateway, profiles, and providers remain available for future runs.",
     verification: {
       title: "View remaining sandboxes",
       command:
@@ -578,7 +553,6 @@ export const cliTutorial: Tutorial = {
   outcomes: [
     "A reusable HyperShell gateway and workspace",
     "Profiles and providers for EnMaaS, GitHub, and Jira",
-    "A reusable sandbox template for fast future runs",
     "A running agent sandbox and its work-summary.md result",
   ],
   previewTitle: "HyperShell CLI",
@@ -586,7 +560,7 @@ export const cliTutorial: Tutorial = {
     --name work-summary
 
 $ openshell sandbox create \\
-    --template work-summary
+    --image quay.io/redhat-services-prod/hcm-eng-prod-tenant/hypershell-main/hypershell-agent-runtime-main
 
 ✓ Prompt running in the cloud`,
   steps: tutorialSteps,

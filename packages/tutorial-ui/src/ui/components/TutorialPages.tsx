@@ -201,7 +201,7 @@ export function TutorialOverview({
               </ListItem>
               <ListItem>
                 <strong>Make the next run easier.</strong> You will create
-                reusable gateway resources and templates for future runs.
+                reusable gateway resources for future runs.
               </ListItem>
             </List>
           </CardBody>

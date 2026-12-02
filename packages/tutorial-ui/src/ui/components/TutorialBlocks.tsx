@@ -15,7 +15,7 @@ import { CameraIcon, CloudIcon } from "@patternfly/react-icons";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
 
-import type { StepBlock } from "../../data/tutorial";
+import type { EnvVar, StepBlock } from "../../data/tutorial";
 
 export function CopyableCode({
   title,
@@ -89,6 +89,60 @@ export function CopyableCode({
   );
 }
 
+function InlineCopy({ label, text }: { label: string; text: string }) {
+  return (
+    <ClipboardCopy
+      clickTip="Copied"
+      copyAriaLabel={`Copy ${label}`}
+      hoverTip="Copy"
+      isCode
+      variant="inline-compact"
+    >
+      {text}
+    </ClipboardCopy>
+  );
+}
+
+export function EnvVarTable({
+  title,
+  vars,
+  description,
+}: {
+  title: string;
+  vars: readonly EnvVar[];
+  description?: string;
+}) {
+  return (
+    <section aria-label={title} className="tutorial-command">
+      <h3>{title}</h3>
+      {description ? <p>{renderBoldText(description)}</p> : null}
+      <table className="tutorial-env-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          {vars.map((envVar) => (
+            <tr key={envVar.name}>
+              <td>
+                <InlineCopy label={`${envVar.name} name`} text={envVar.name} />
+              </td>
+              <td>
+                <InlineCopy
+                  label={`${envVar.name} value`}
+                  text={envVar.value}
+                />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export function TerminalOutput({
   output,
   title = "Expected terminal output",
@@ -153,6 +207,16 @@ export function StepBlockContent({ block }: { block: StepBlock }) {
         <TerminalOutput output={block.output} title={block.title} />
         {block.note ? <p>{block.note}</p> : null}
       </section>
+    );
+  }
+
+  if (block.kind === "envVars") {
+    return (
+      <EnvVarTable
+        description={block.description}
+        title={block.title}
+        vars={block.vars}
+      />
     );
   }
 

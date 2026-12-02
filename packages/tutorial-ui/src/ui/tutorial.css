@@ -322,6 +322,24 @@ body {
   margin-block-start: 1.75rem;
 }
 
+.tutorial-env-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.tutorial-env-table th,
+.tutorial-env-table td {
+  border-block-end: 1px solid var(--pf-t--global--border--color--default);
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.tutorial-env-table th {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .tutorial-callout {
   margin-block-start: 1.25rem;
 }

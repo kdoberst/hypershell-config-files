@@ -4,7 +4,6 @@ import uiAddGhSecrets from "../screenshots/ui-add-gh-secrets.png";
 import uiAddMember from "../screenshots/ui-add-member.png";
 import uiCreateGateway from "../screenshots/ui-create-gateway.png";
 import uiCreateServiceAccount from "../screenshots/ui-create-service-account.png";
-import uiCreateTemplateGhActions from "../screenshots/ui-create-template-gh-actions.png";
 import uiGatewayInstallProgress from "../screenshots/ui-gatewayinstall-progress.png";
 import uiHypershellHome from "../screenshots/ui-hypershell-home.png";
 import uiServiceAccountOidc from "../screenshots/ui-service-account-oidc.png";
@@ -29,7 +28,6 @@ export const githubUiTutorial: Tutorial = {
     "A reusable HyperShell gateway and workspace",
     "A service account for GitHub Actions",
     "EnMaaS and GitHub providers",
-    "A reusable sandbox template",
     "A GitHub Actions workflow that runs and cleans up a sandbox",
   ],
   previewTitle: "GitHub Actions",
@@ -101,7 +99,7 @@ jobs:
       slug: "create-gateway",
       title: "Create your gateway",
       summary: "Create the home base for automation resources.",
-      why: "The gateway owns the workspace, service account, providers, template, and sandboxes used by the workflow.",
+      why: "The gateway owns the workspace, service account, providers, and sandboxes used by the workflow.",
       blocks: [
         {
           kind: "paragraph",
@@ -345,56 +343,6 @@ jobs:
     },
     {
       number: 7,
-      slug: "create-template",
-      title: "Create a sandbox template",
-      summary: "Save the runtime image and environment for automation runs.",
-      why: "The template lets every workflow run start from the same tested setup.",
-      blocks: [
-        {
-          kind: "paragraph",
-          text: "Create a reusable sandbox template for GitHub automation runs.",
-        },
-        {
-          kind: "code",
-          title: "Template name",
-          code: "github-agent",
-        },
-        {
-          kind: "bullets",
-          items: [
-            "Go to the **Templates** tab and click **Create template**.",
-            "Name it **github-agent**.",
-            "Set the image to the HyperShell agent runtime image below.",
-            "Add the environment values below.",
-            "Click **Create**.",
-          ],
-        },
-        {
-          kind: "code",
-          title: "Runtime image",
-          code: "quay.io/redhat-services-prod/hcm-eng-prod-tenant/hypershell-main/hypershell-agent-runtime-main",
-        },
-        {
-          kind: "code",
-          title: "Environment variables",
-          code: "ANTHROPIC_BASE_URL=https://api.enmaas.devshift.net\nANTHROPIC_DEFAULT_MODEL=rits/zai-org/glm-5-3\nCLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1\nCLAUDE_CODE_SIMPLE=1",
-        },
-      ],
-      expectedResult: "The github-agent template appears in the Templates tab.",
-      beforeYouContinue: [
-        {
-          kind: "paragraph",
-          text: "The github-agent template appears in the Templates tab.",
-        },
-        {
-          kind: "screenshot",
-          src: uiCreateTemplateGhActions,
-          caption: "GitHub automation sandbox template",
-        },
-      ],
-    },
-    {
-      number: 8,
       slug: "add-automation-script",
       title: "Add the automation script",
       summary: "Put the sandbox lifecycle script in your repository.",
@@ -420,7 +368,7 @@ jobs:
       screenshotCaption: "Repository file list showing run-agent.sh",
     },
     {
-      number: 9,
+      number: 8,
       slug: "add-workflow",
       title: "Add the GitHub Actions workflow",
       summary: "Create the manually triggered HyperShell agent workflow.",
@@ -445,7 +393,7 @@ jobs:
       screenshotCaption: "Repository workflow file",
     },
     {
-      number: 10,
+      number: 9,
       slug: "add-actions-secrets",
       title: "Add your GitHub Actions secrets",
       summary: "Store only the service-account connection values.",
@@ -485,7 +433,7 @@ jobs:
       ],
     },
     {
-      number: 11,
+      number: 10,
       slug: "run-workflow",
       title: "Run your workflow",
       summary: "Start the HyperShell agent from GitHub Actions.",
@@ -526,7 +474,7 @@ jobs:
       ],
     },
     {
-      number: 12,
+      number: 11,
       slug: "retrieve-result",
       title: "Retrieve your result",
       summary: "Download the generated artifact.",

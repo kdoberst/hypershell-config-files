@@ -2,16 +2,14 @@ import type { Tutorial } from "./tutorial";
 import uiHypershellHome from "../screenshots/ui-hypershell-home.png";
 import uiCreateGateway from "../screenshots/ui-create-gateway.png";
 import uiGatewayInstallProgress from "../screenshots/ui-gatewayinstall-progress.png";
-import uiCreateSandbox from "../screenshots/ui-create-sandbox.png";
-import uiCreateTemplate from "../screenshots/ui-create-template.png";
+import uiAddSandboxImage from "../screenshots/ui-add-sandbox-image.png";
+import uiAddSandboxEnv from "../screenshots/ui-add-ssandbox-env.png";
 import uiDownloadFile from "../screenshots/ui-download-file.png";
 import uiFileUploadedList from "../screenshots/ui-file-uploaded-list.png";
 import uiProviderList from "../screenshots/ui-provider-list.png";
 import uiRunSkill from "../screenshots/ui-run-skill.png";
 import uiSandboxStop from "../screenshots/ui-sandbox-stop.png";
 import uiSandboxList from "../screenshots/ui-sandbox-list.png";
-import uiTemplateList from "../screenshots/ui-template-list.png";
-import uiTemplateMenu from "../screenshots/ui-template-menu.png";
 import uiUploadFiles from "../screenshots/ui-upload-files.png";
 import uiUploadProfile from "../screenshots/ui-upload-profile.png";
 
@@ -31,13 +29,12 @@ export const simpleUiTutorial: Tutorial = {
   outcomes: [
     "A reusable HyperShell gateway and workspace",
     "Profiles and providers for EnMaaS, GitHub, and Jira",
-    "A reusable sandbox template for fast future runs",
     "A running agent sandbox and its work-summary.md result",
   ],
   previewTitle: "HyperShell console",
   preview: `1. Create your gateway
 2. Import connection profiles
-3. Create a reusable template
+3. Create your sandbox
 4. Run the skill remotely
 
 ✓ work-summary.md ready to download`,
@@ -118,7 +115,7 @@ export const simpleUiTutorial: Tutorial = {
       slug: "create-your-gateway",
       title: "Create your gateway",
       summary: "Create the reusable home base for your workspaces.",
-      why: "A gateway owns your workspaces, profiles, providers, templates, and sandboxes. Creating it first gives everything else a stable place to live.",
+      why: "A gateway owns your workspaces, profiles, providers, and sandboxes. Creating it first gives everything else a stable place to live.",
       blocks: [
         {
           kind: "paragraph",
@@ -262,18 +259,18 @@ export const simpleUiTutorial: Tutorial = {
     },
     {
       number: 5,
-      slug: "create-sandbox-template",
-      title: "Create a sandbox template",
-      summary: "Save a reusable setup for future sandboxes.",
-      why: "A template keeps your image, environment settings, and provider attachments ready so your next sandbox starts faster.",
+      slug: "create-sandbox",
+      title: "Spin up your sandbox",
+      summary: "Start an isolated workspace with the runtime and providers.",
+      why: "The sandbox is where the agent runs. It uses your selected image, environment settings, providers, and locked-down network access.",
       blocks: [
         {
           kind: "paragraph",
-          text: "Create a reusable template that gives future sandboxes the same image and environment settings.",
+          text: "Create a sandbox directly from the runtime image and environment settings below.",
         },
         {
           kind: "paragraph",
-          text: "The image is the container image that defines the software installed in every sandbox created from this template. The runtime image below includes the HyperShell agent and its dependencies.",
+          text: "The image is the container image that defines the software installed in the sandbox. The runtime image below includes the HyperShell agent and its dependencies.",
         },
         {
           kind: "code",
@@ -285,60 +282,32 @@ export const simpleUiTutorial: Tutorial = {
           text: "Environment variables are settings injected into the sandbox when it starts. They tell the agent which model to use and where to reach EnMaaS and Jira; your secret tokens remain in the attached providers.",
         },
         {
-          kind: "code",
-          title: "Environment variables",
-          code: "JIRA_EMAIL=<you>@redhat.com,\nANTHROPIC_BASE_URL=https://api.enmaas.devshift.net,\nCLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1,\nANTHROPIC_DEFAULT_MODEL=rits/zai-org/glm-5-3,\nJIRA_SITE_URL=https://redhat.atlassian.net,\nJIRA_BASE_URL=https://redhat.atlassian.net,\nCLAUDE_CODE_SIMPLE=1",
-        },
-        {
           kind: "bullets",
           items: [
-            "Go to the **Template** tab and click **Create template**.",
-            "Give the template a friendly name.",
+            "Go to the **Sandboxes** tab and click **Create sandbox**.",
+            "Keep **Security policy** set to **Locked down**. The profiles define which endpoints are allowed, so Claude can still reach EnMaaS, Jira, and GitHub.",
             "In the **Image** field, paste the runtime image above.",
-            "In the **Environment variables** field, paste the comma-separated values above, replacing <you> with your Red Hat email address.",
+            "Select the **enmaas**, **github**, and **jira** providers.",
+            "Click **Advanced options** to expand that section.",
+            "Add each of the environment variables below. Click **Add variable** for each new row, then copy the name into the left field and the value into the right field.",
             "Click **Create**.",
           ],
         },
-      ],
-      expectedResult:
-        "The template appears in the Template tab with the runtime image and environment settings.",
-      beforeYouContinue: [
         {
-          kind: "paragraph",
-          text: "The template appears in the Template tab with the runtime image and environment settings.",
-        },
-        {
-          kind: "screenshot",
-          src: uiTemplateList,
-          caption: "Template list showing the reusable sandbox template",
-        },
-      ],
-      screenshots: [
-        {
-          src: uiCreateTemplate,
-          caption: "Template form with runtime image and environment values",
-        },
-      ],
-    },
-    {
-      number: 6,
-      slug: "create-sandbox",
-      title: "Spin up your sandbox",
-      summary: "Start an isolated workspace from your template.",
-      why: "The sandbox is where the agent runs. It starts with your selected providers and locked-down network access.",
-      blocks: [
-        {
-          kind: "paragraph",
-          text: "Create a sandbox from your template so the agent has an isolated place to run.",
-        },
-        {
-          kind: "bullets",
-          items: [
-            "From the **Templates** tab, open the vertical **three-dot** menu for your template.",
-            "Choose **Create sandbox**.",
-            "Keep **Security policy** set to **Locked down**.",
-            "Select the **enmaas**, **github**, and **jira** providers.",
-            "Click **Create**.",
+          kind: "envVars",
+          title: "Environment variables",
+          description:
+            "Replace **<you>** in the JIRA_EMAIL value with your Red Hat email address.",
+          vars: [
+            { name: "JIRA_EMAIL", value: "<you>@redhat.com" },
+            {
+              name: "ANTHROPIC_BASE_URL",
+              value: "https://api.enmaas.devshift.net",
+            },
+            { name: "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY", value: "1" },
+            { name: "ANTHROPIC_DEFAULT_MODEL", value: "rits/zai-org/glm-5-3" },
+            { name: "JIRA_BASE_URL", value: "https://redhat.atlassian.net" },
+            { name: "CLAUDE_CODE_SIMPLE", value: "1" },
           ],
         },
       ],
@@ -357,17 +326,19 @@ export const simpleUiTutorial: Tutorial = {
       ],
       screenshots: [
         {
-          src: uiTemplateMenu,
-          caption: "Template menu with the Create sandbox action",
+          src: uiAddSandboxImage,
+          caption:
+            "Create sandbox form with Locked down policy, runtime image, and all three providers selected",
         },
         {
-          src: uiCreateSandbox,
-          caption: "New sandbox created from the reusable template",
+          src: uiAddSandboxEnv,
+          caption:
+            "Advanced options expanded with each environment variable on its own row",
         },
       ],
     },
     {
-      number: 7,
+      number: 6,
       slug: "upload-skill",
       title: "Upload the skill",
       summary: "Put the self-contained work-summary skill in the sandbox.",
@@ -424,7 +395,7 @@ export const simpleUiTutorial: Tutorial = {
       ],
     },
     {
-      number: 8,
+      number: 7,
       slug: "run-skill",
       title: "Run your skill",
       summary: "Start Claude in the sandbox and run the prompt.",
@@ -475,7 +446,7 @@ export const simpleUiTutorial: Tutorial = {
       ],
     },
     {
-      number: 9,
+      number: 8,
       slug: "download-result",
       title: "Download your result",
       summary: "Bring the generated summary back to your computer.",
@@ -516,15 +487,15 @@ export const simpleUiTutorial: Tutorial = {
       ],
     },
     {
-      number: 10,
+      number: 9,
       slug: "clean-up",
       title: "Clean up",
       summary: "Delete the disposable sandbox and keep the reusable pieces.",
-      why: "Sandboxes are intended to run a single prompt or script and then be deleted. Keeping the gateway, profiles, providers, and template makes your next run faster.",
+      why: "Sandboxes are intended to run a single prompt or script and then be deleted. Keeping the gateway, profiles, and providers makes your next run faster.",
       blocks: [
         {
           kind: "paragraph",
-          text: "Delete the sandbox you used for this tutorial while keeping the reusable gateway, profiles, providers, and template.",
+          text: "Delete the sandbox you used for this tutorial while keeping the reusable gateway, profiles, and providers.",
         },
         {
           kind: "bullets",
@@ -537,7 +508,7 @@ export const simpleUiTutorial: Tutorial = {
         },
       ],
       expectedResult:
-        "The sandbox list no longer includes the sandbox you deleted. The gateway, profiles, providers, and template remain available for future runs.",
+        "The sandbox list no longer includes the sandbox you deleted. The gateway, profiles, and providers remain available for future runs.",
       screenshots: [
         {
           src: uiSandboxStop,

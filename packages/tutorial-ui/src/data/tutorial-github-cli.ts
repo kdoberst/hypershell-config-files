@@ -6,7 +6,7 @@ export const githubCliTutorial: Tutorial = {
   eyebrow: "A Beginner’s Guide to HyperShell",
   heading: "Running a Prompt from GitHub Actions with the CLI",
   intro:
-    "Use the HyperShell, OpenShell, and GitHub CLIs to create a service account, configure a reusable sandbox template, and run a prompt from GitHub Actions without opening the HyperShell UI.",
+    "Use the HyperShell, OpenShell, and GitHub CLIs to create a service account, configure providers, and run a prompt from GitHub Actions without opening the HyperShell UI.",
   badges: [
     { text: "CLI", color: "green", icon: "code" },
     { text: "GitHub", color: "purple", icon: "github" },
@@ -17,7 +17,6 @@ export const githubCliTutorial: Tutorial = {
     "A HyperShell gateway and workspace",
     "A service account for GitHub Actions",
     "EnMaaS and GitHub providers",
-    "A reusable sandbox template",
     "A GitHub Actions workflow that runs and cleans up a sandbox",
   ],
   previewTitle: "GitHub CLI",
@@ -110,7 +109,7 @@ $ gh run watch --exit-status
       slug: "create-gateway",
       title: "Create your gateway",
       summary: "Create a gateway for GitHub automation resources.",
-      why: "A gateway owns the resources for your automation. Think of a workspace as a folder inside the gateway: it can hold its own permissions, providers, templates, and sandboxes. Separating automation into a workspace gives it its own security boundary.",
+      why: "A gateway owns the resources for your automation. Think of a workspace as a folder inside the gateway: it can hold its own permissions, providers, and sandboxes. Separating automation into a workspace gives it its own security boundary.",
       blocks: [
         {
           kind: "paragraph",
@@ -340,37 +339,6 @@ $ gh run watch --exit-status
     },
     {
       number: 9,
-      slug: "create-template",
-      title: "Create a sandbox template",
-      summary: "Save the runtime image and environment for automation.",
-      why: "The workflow can create consistent sandboxes from the template.",
-      blocks: [
-        {
-          kind: "paragraph",
-          text: "Create a reusable template for the automation sandbox.",
-        },
-        {
-          kind: "code",
-          title: "Set the template name",
-          code: "TEMPLATE_NAME=github-agent",
-        },
-        {
-          kind: "code",
-          title: "Create the template",
-          code: 'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox template create "$TEMPLATE_NAME" \\\n  --image quay.io/redhat-services-prod/hcm-eng-prod-tenant/hypershell-main/hypershell-agent-runtime-main \\\n  --env ANTHROPIC_BASE_URL=https://api.enmaas.devshift.net \\\n  --env ANTHROPIC_DEFAULT_MODEL=rits/zai-org/glm-5-3 \\\n  --env CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1 \\\n  --env CLAUDE_CODE_SIMPLE=1',
-        },
-      ],
-      expectedResult: "The github-agent template is created successfully.",
-      verification: {
-        title: "View sandbox templates",
-        command:
-          'openshell -g "$GATEWAY_NAME" --workspace "$WORKSPACE" sandbox template list --names',
-        output: "github-agent",
-        note: "Your list may include additional templates. Confirm that github-agent is present.",
-      },
-    },
-    {
-      number: 10,
       slug: "add-automation-script",
       title: "Add the automation script",
       summary: "Add the sandbox lifecycle script to your repository.",
@@ -412,7 +380,7 @@ $ gh run watch --exit-status
       },
     },
     {
-      number: 11,
+      number: 10,
       slug: "add-workflow",
       title: "Add the GitHub Actions workflow",
       summary: "Add a manually triggered HyperShell agent workflow.",
@@ -450,7 +418,7 @@ $ gh run watch --exit-status
       },
     },
     {
-      number: 12,
+      number: 11,
       slug: "add-actions-secrets",
       title: "Add your GitHub Actions secrets",
       summary: "Configure the five service-account connection secrets.",
@@ -476,7 +444,7 @@ $ gh run watch --exit-status
       },
     },
     {
-      number: 13,
+      number: 12,
       slug: "run-workflow",
       title: "Run your workflow",
       summary: "Trigger and watch the GitHub Actions run.",
@@ -516,7 +484,7 @@ $ gh run watch --exit-status
       },
     },
     {
-      number: 14,
+      number: 13,
       slug: "retrieve-result",
       title: "Retrieve your result",
       summary: "Download and open the workflow artifact.",

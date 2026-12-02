@@ -15,5 +15,6 @@
     "target": "ES2022",
     "types": ["node", "vitest/globals", "vite/client"]
   },
-  "include": ["src/**/*", "vitest.setup.ts"]
+  "include": ["src/**/*", "vitest.setup.ts"],
+  "exclude": ["src/old_ui/**"]
 }
